@@ -66,6 +66,9 @@ else ()
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fdefault-real-8")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fdefault-double-8")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fallow-argument-mismatch")
+  # With gfortran, MCNP sometimes doesn't find xsdir_mcnp6.2 and falls back to xsdir, at random,
+  # unless the local variables in ixsdir.F90 start at zero
+  set_source_files_properties(Source/src/ixsdir.F90 PROPERTIES COMPILE_OPTIONS -finit-local-zero)
 endif ()
 
 # Preprocessor directives
