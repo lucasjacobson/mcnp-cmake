@@ -21,14 +21,9 @@ diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_allredu
 diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_enroll.c MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_enroll.c
 --- MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_enroll.c
 +++ MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_enroll.c
-@@ -60,0 +61,2 @@
-+  DOTCOMM_Context
-+    default_user_context;   /* Set to MPI_COMM_WORLD.                        */
-@@ -62 +63,0 @@
--    default_user_context,   /* Set to MPI_COMM_WORLD.                        */
-@@ -93 +94 @@
--  DOTCOMMI_SET_CONTEXT ( &default_user_context, ierr );
-+  DOTCOMMI_SET_CONTEXT ( (int*)&default_user_context, ierr );
+@@ -91 +91 @@
+-  default_user_context = MPI_COMM_WORLD;
++  default_user_context = MPI_Comm_c2f ( MPI_COMM_WORLD );
 diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_pack.c MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_pack.c
 --- MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_pack.c
 +++ MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_pack.c
@@ -50,6 +45,12 @@ diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_reduce.
 @@ -313 +313 @@
 -                  *ierr = dotcommpi_binary_op( x, y, datatype_protocol, *reduce_op, ecount,
 +                  *ierr = dotcommpi_binary_op( x, y, *datatype, *reduce_op, ecount,
+diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_set_context.c MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_set_context.c
+--- MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_set_context.c
++++ MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_set_context.c
+@@ -79 +79 @@
+-  context_in = (MPI_Comm)(*context);
++  context_in = MPI_Comm_f2c ( *context );
 diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommpi_convert.c MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommpi_convert.c
 --- MCNP516/Source/dotcomm/src/internals/mpi/dotcommpi_convert.c
 +++ MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommpi_convert.c
