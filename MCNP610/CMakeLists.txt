@@ -109,7 +109,9 @@ endif ()
 # OpenMP
 if (BUILD_OPENMP)
   find_package(OpenMP REQUIRED)
-  add_definitions(-DOMP=ON)
+  # OMP=omp, not OMP=ON: the GNU preprocessor also replaces OMP inside the !$OMP directives, and
+  # with ON gfortran would ignore them (directives are case-insensitive, so omp still works)
+  add_definitions(-DOMP=omp)
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${OpenMP_Fortran_FLAGS}")
