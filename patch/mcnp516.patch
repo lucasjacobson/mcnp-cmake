@@ -1,12 +1,23 @@
 diff -rN '--unified=0' MCNP516/Source/dotcomm/include/dotcomm.h MCNP516/Source_new/dotcomm/include/dotcomm.h
 --- MCNP516/Source/dotcomm/include/dotcomm.h
 +++ MCNP516/Source_new/dotcomm/include/dotcomm.h
-@@ -165 +165 @@
--#define DOTCOMM_Datatype   int
-+#define DOTCOMM_Datatype   MPI_Datatype
+@@ -168 +168 @@
+-#define DOTCOMM_Operation  MPI_Op
++#define DOTCOMM_Operation  int
 @@ -575 +575 @@
 -				 int             *datatype,
 +				 DOTCOMM_Datatype *datatype,
+diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_allreduce.c MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_allreduce.c
+--- MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_allreduce.c
++++ MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_allreduce.c
+@@ -100,0 +101,2 @@
++  MPI_Datatype datatype_protocol;
++  MPI_Op protocol_op;
+@@ -118 +120,3 @@
+-  *ierr = MPI_Allreduce( (void*)x, y, *count, *datatype, *reduce_op, 
++  dotcommpi_convert ( datatype, &datatype_protocol, DOTCOMM_TO_PROTOCOL_DATATYPE );
++  dotcommpi_convert ( reduce_op, &protocol_op, DOTCOMM_TO_PROTOCOL_OP );
++  *ierr = MPI_Allreduce( (void*)x, y, *count, datatype_protocol, protocol_op, 
 diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_enroll.c MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_enroll.c
 --- MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_enroll.c
 +++ MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_enroll.c
@@ -24,6 +35,40 @@ diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_pack.c 
 @@ -60 +60 @@
 -void DOTCOMMI_PACK ( const void *pv, int *count, int *datatype, int *ierr)
 +void DOTCOMMI_PACK ( const void *pv, int *count, DOTCOMM_Datatype *datatype, int *ierr)
+diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_reduce.c MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_reduce.c
+--- MCNP516/Source/dotcomm/src/internals/mpi/dotcommi_reduce.c
++++ MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommi_reduce.c
+@@ -140 +140 @@
+-  DOTCOMM_Operation
++  MPI_Op
+@@ -168 +168 @@
+-  *ierr = dotcommpi_convert( &reduce_op, &protocol_op, DOTCOMM_TO_PROTOCOL_OP );
++  *ierr = dotcommpi_convert( reduce_op, &protocol_op, DOTCOMM_TO_PROTOCOL_OP );
+@@ -306 +306 @@
+-                  *ierr = dotcommpi_binary_op( x, y, datatype_protocol, *reduce_op, ecount,
++                  *ierr = dotcommpi_binary_op( x, y, *datatype, *reduce_op, ecount,
+@@ -313 +313 @@
+-                  *ierr = dotcommpi_binary_op( x, y, datatype_protocol, *reduce_op, ecount,
++                  *ierr = dotcommpi_binary_op( x, y, *datatype, *reduce_op, ecount,
+diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommpi_convert.c MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommpi_convert.c
+--- MCNP516/Source/dotcomm/src/internals/mpi/dotcommpi_convert.c
++++ MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommpi_convert.c
+@@ -81 +81 @@
+-  DOTCOMM_Operation
++  MPI_Op
+@@ -113 +113 @@
+-          *protocol_datatype = MPI_2REAL;
++          *protocol_datatype = MPI_DOUBLE_PRECISION;
+@@ -121 +121,5 @@
+-          *protocol_datatype = MPI_2INTEGER;
++          *protocol_datatype = MPI_INTEGER8;
++        }
++      else if( *dotcomm_datatype == DOTCOMM_CHARACTER )
++        {
++          *protocol_datatype = MPI_CHARACTER;
+@@ -199 +203 @@
+-      protocol_op = (DOTCOMM_Operation*)out;
++      protocol_op = (MPI_Op*)out;
 diff -rN '--unified=0' MCNP516/Source/dotcomm/src/internals/mpi/dotcommpi_mpi.h MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommpi_mpi.h
 --- MCNP516/Source/dotcomm/src/internals/mpi/dotcommpi_mpi.h
 +++ MCNP516/Source_new/dotcomm/src/internals/mpi/dotcommpi_mpi.h
