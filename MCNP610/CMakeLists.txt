@@ -54,6 +54,9 @@ else ()
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fdefault-real-8")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fdefault-double-8")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fallow-argument-mismatch")
+  # With gfortran 13 and later, msgcon.F90 must be compiled without optimization, or MPI runs
+  # stop with an invalid rank in MPI_Recv
+  set_source_files_properties(Source/src/msgcon.F90 PROPERTIES COMPILE_OPTIONS -O0)
 endif ()
 
 # Include directories
